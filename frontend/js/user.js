@@ -50,12 +50,14 @@
     }
 
     function getMyAppointment() {
-        return getAppointments()
-            .filter(item =>
-                String(item.email || "").toLowerCase() === user.email.toLowerCase() &&
-                !["cancelled", "canceled"].includes(String(item.status).toLowerCase())
+        const active = getAppointments().filter(item =>
+            String(item.email || "").trim().toLowerCase() === user.email.trim().toLowerCase() &&
+            !["cancelled", "canceled", "completed", "complete", "done"].includes(
+                String(item.status || "").trim().toLowerCase()
             )
-            .sort((a, b) => Number(b.id) - Number(a.id))[0] || null;
+        );
+
+        return active.sort((a, b) => Number(b.id || 0) - Number(a.id || 0))[0] || null;
     }
 
     function loadAppointment() {
@@ -69,6 +71,7 @@
             details.forEach(item => item.textContent = "—");
             status.textContent = "No Appointment";
             status.className = "status no-appointment";
+            cancelButton.hidden = true;
             cancelButton.disabled = true;
             return;
         }
@@ -114,8 +117,8 @@
 
         status.textContent = appointment.status || "Confirmed";
         status.className = "status confirmed";
-        cancelButton.disabled =
-            String(appointment.status).toLowerCase() === "completed";
+        cancelButton.hidden = false;
+        cancelButton.disabled = false;
     }
 
     cancelButton.addEventListener("click", () => {
